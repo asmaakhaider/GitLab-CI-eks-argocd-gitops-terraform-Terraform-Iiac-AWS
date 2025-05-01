@@ -19,7 +19,7 @@ login_eshop:
   services:
     - docker:dind
   script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin registry.gitlab.com
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
 build_eshop:
   stage: build
   image: docker:latest
@@ -35,7 +35,6 @@ build_eshop:
     - docker build --pull -t  $IMAGE_WEBHOOKS:$CI_COMMIT_REF_NAME -f src/Webhooks.API/Dockerfile .
     - docker build --pull -t  $IMAGE_WEBAPP:$CI_COMMIT_REF_NAME -f src/WebApp/Dockerfile .
     - docker build --pull -t "$IMAGE_PAYMENT:$CI_COMMIT_REF_NAME" -f src/PaymentProcessor/Dockerfile .
-    - docker ps 
     - docker images  # Vérification que l'image est bien présente
 
 push_eshop:
