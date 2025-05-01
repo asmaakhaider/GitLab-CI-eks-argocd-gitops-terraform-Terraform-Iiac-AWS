@@ -1,0 +1,58 @@
+variables:
+  IMAGE_BASKET: "$CI_REGISTRY_IMAGE/basket-api"
+  IMAGE_ORDERING_API: "$CI_REGISTRY_IMAGE/ordering-api"
+  IMAGE_ORDERING: "$CI_REGISTRY_IMAGE/ordering-domain"
+  IMAGE_CATALOG: "$CI_REGISTRY_IMAGE/catalog-api"
+  IMAGE_IDENTITY: "$CI_REGISTRY_IMAGE/identity-api"
+  IMAGE_WEBHOOKS: "$CI_REGISTRY_IMAGE/webhooks-api"
+  IMAGE_WEBAPP: "$CI_REGISTRY_IMAGE/webapp"
+  IMAGE_PAYMENT: "$CI_REGISTRY_IMAGE/paymentprocessor"
+  
+stages:
+  - login
+  - build
+  - push
+
+login_eshop:
+  stage: login
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin registry.gitlab.com
+build_eshop:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - docker rmi $(docker images -q) || true  # Supprime toutes les images Docker
+    - docker build --pull -t $IMAGE_BASKET:$CI_COMMIT_REF_NAME -f src/Basket.API/Dockerfile .
+    - docker build --pull -t $IMAGE_ORDERING_API:$CI_COMMIT_REF_NAME -f src/Ordering.API/Dockerfile .
+    - docker build --pull -t $IMAGE_ORDERING:$CI_COMMIT_REF_NAME -f src/Ordering.Domain/Dockerfile .
+    - docker build --pull -t  $IMAGE_CATALOG:$CI_COMMIT_REF_NAME -f src/Catalog.API/Dockerfile .
+    - docker build --pull -t  $IMAGE_IDENTITY:$CI_COMMIT_REF_NAME -f src/Identity.API/Dockerfile .
+    - docker build --pull -t  $IMAGE_WEBHOOKS:$CI_COMMIT_REF_NAME -f src/Webhooks.API/Dockerfile .
+    - docker build --pull -t  $IMAGE_WEBAPP:$CI_COMMIT_REF_NAME -f src/WebApp/Dockerfile .
+    - docker build --pull -t "$IMAGE_PAYMENT:$CI_COMMIT_REF_NAME" -f src/PaymentProcessor/Dockerfile .
+    - docker ps 
+    - docker images  # Vérification que l'image est bien présente
+
+push_eshop:
+  stage: push
+  image: docker:24.0.7  # Ou une autre version compatible
+  services:
+  - name: docker:dind
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+    - docker push $IMAGE_BASKET:$CI_COMMIT_REF_NAME
+    - docker push $IMAGE_ORDERING_API:$CI_COMMIT_REF_NAME
+    - docker push $IMAGE_ORDERING:$CI_COMMIT_REF_NAME
+    - docker push $IMAGE_CATALOG:$CI_COMMIT_REF_NAME
+    - docker push $IMAGE_WEBHOOKS:$CI_COMMIT_REF_NAME 
+    - docker push $IMAGE_IDENTITY:$CI_COMMIT_REF_NAME
+    - docker push $IMAGE_WEBAPP:$CI_COMMIT_REF_NAME
+    - docker push $IMAGE_PAYMENT:$CI_COMMIT_REF_NAME
+    # Verification
+    - docker images
+
