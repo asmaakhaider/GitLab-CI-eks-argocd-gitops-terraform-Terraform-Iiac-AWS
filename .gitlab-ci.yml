@@ -26,7 +26,6 @@ build_eshop:
   services:
     - docker:dind
   script:
-    - docker rmi $(docker images -q) || true  # Supprime toutes les images Docker
     - docker build --pull -t $IMAGE_BASKET:$CI_COMMIT_REF_NAME -f src/Basket.API/Dockerfile .
     - docker build --pull -t $IMAGE_ORDERING_API:$CI_COMMIT_REF_NAME -f src/Ordering.API/Dockerfile .
     - docker build --pull -t $IMAGE_ORDERING:$CI_COMMIT_REF_NAME -f src/Ordering.Domain/Dockerfile .
