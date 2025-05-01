@@ -7,6 +7,7 @@ variables:
   IMAGE_WEBHOOKS: "$CI_REGISTRY_IMAGE/webhooks-api"
   IMAGE_WEBAPP: "$CI_REGISTRY_IMAGE/webapp"
   IMAGE_PAYMENT: "$CI_REGISTRY_IMAGE/paymentprocessor"
+  DOCKER_REGISTRY: "$CI_REGISTRY" 
   
 stages:
   - login
@@ -19,7 +20,7 @@ login_eshop:
   services:
     - docker:dind
   script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $DOCKER_REGISTRY
 build_eshop:
   stage: build
   image: docker:latest
@@ -42,8 +43,7 @@ push_eshop:
   services:
   - name: docker:dind
   script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
-    - docker build --pull -t $IMAGE_BASKET:$CI_COMMIT_REF_NAME -f src/Basket.API/Dockerfile .
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $DOCKER_REGISTRY
     - docker push $IMAGE_BASKET:$CI_COMMIT_REF_NAME
     - docker push $IMAGE_ORDERING_API:$CI_COMMIT_REF_NAME
     - docker push $IMAGE_ORDERING:$CI_COMMIT_REF_NAME
