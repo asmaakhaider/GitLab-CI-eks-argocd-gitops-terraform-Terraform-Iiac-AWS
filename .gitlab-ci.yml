@@ -8,7 +8,7 @@ variables:
   IMAGE_WEBAPP: "$CI_REGISTRY_IMAGE/webapp"
   IMAGE_PAYMENT: "$CI_REGISTRY_IMAGE/paymentprocessor"
   DOCKER_REGISTRY: "$CI_REGISTRY" 
-  IMAGE_VERSION: $CI_COMMIT_REF_NAME
+  
 stages:
   - login
   - build
@@ -26,6 +26,10 @@ build_eshop:
   image: docker:latest
   services:
     - docker:dind
+  cache:
+    key: "$CI_COMMIT_REF_NAME"
+    paths:
+      - /root/.cache  # Cache le répertoire où Docker garde les données de build
   script:
     - docker build --pull -t $IMAGE_BASKET:$CI_COMMIT_REF_NAME -f src/Basket.API/Dockerfile .
     - docker build --pull -t $IMAGE_ORDERING_API:$CI_COMMIT_REF_NAME -f src/Ordering.API/Dockerfile .
