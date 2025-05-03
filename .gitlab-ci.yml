@@ -26,32 +26,24 @@ build_eshop:
   services:
     - docker:dind
   script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $DOCKER_REGISTRY
     - docker build --pull -t $IMAGE_BASKET:$CI_COMMIT_REF_NAME -f src/Basket.API/Dockerfile .
+    - docker push $IMAGE_BASKET:$CI_COMMIT_REF_NAME
     - docker build --pull -t $IMAGE_ORDERING_API:$CI_COMMIT_REF_NAME -f src/Ordering.API/Dockerfile .
+    - docker push $IMAGE_ORDERING_API:$CI_COMMIT_REF_NAME
     - docker build --pull -t $IMAGE_ORDERING:$CI_COMMIT_REF_NAME -f src/Ordering.Domain/Dockerfile .
+    - docker push $IMAGE_ORDERING:$CI_COMMIT_REF_NAME
     - docker build --pull -t  $IMAGE_CATALOG:$CI_COMMIT_REF_NAME -f src/Catalog.API/Dockerfile .
+    - docker push $IMAGE_CATALOG:$CI_COMMIT_REF_NAME
     - docker build --pull -t  $IMAGE_IDENTITY:$CI_COMMIT_REF_NAME -f src/Identity.API/Dockerfile .
+    - docker push $IMAGE_IDENTITY:$CI_COMMIT_REF_NAME
     - docker build --pull -t  $IMAGE_WEBHOOKS:$CI_COMMIT_REF_NAME -f src/Webhooks.API/Dockerfile .
+    - docker push $IMAGE_WEBHOOKS:$CI_COMMIT_REF_NAME
     - docker build --pull -t  $IMAGE_WEBAPP:$CI_COMMIT_REF_NAME -f src/WebApp/Dockerfile .
+    - docker push $IMAGE_WEBAPP:$CI_COMMIT_REF_NAME
     - docker build --pull -t "$IMAGE_PAYMENT:$CI_COMMIT_REF_NAME" -f src/PaymentProcessor/Dockerfile .
+    - docker push $IMAGE_PAYMENT:$CI_COMMIT_REF_NAME
     - docker images  # Vérification que l'image est bien présente
 
-push_eshop:
-  stage: build-push
-  image: docker:24.0.7  # Ou une autre version compatible
-  services:
-  - name: docker:dind
-  needs: ["build_eshop"]  # Dépend de la job build_eshop
-  script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $DOCKER_REGISTRY
-    - docker push $IMAGE_BASKET:$CI_COMMIT_REF_NAME
-    - docker push $IMAGE_ORDERING_API:$CI_COMMIT_REF_NAME
-    - docker push $IMAGE_ORDERING:$CI_COMMIT_REF_NAME
-    - docker push $IMAGE_CATALOG:$CI_COMMIT_REF_NAME
-    - docker push $IMAGE_WEBHOOKS:$CI_COMMIT_REF_NAME 
-    - docker push $IMAGE_IDENTITY:$CI_COMMIT_REF_NAME
-    - docker push $IMAGE_WEBAPP:$CI_COMMIT_REF_NAME
-    - docker push $IMAGE_PAYMENT:$CI_COMMIT_REF_NAME
-    # Verification
-    - docker images
+
 
