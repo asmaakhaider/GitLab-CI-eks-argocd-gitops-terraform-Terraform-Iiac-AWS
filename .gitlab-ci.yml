@@ -11,8 +11,7 @@ variables:
   
 stages:
   - login
-  - build
-  - push
+  - build-push
 
 login_eshop:
   stage: login
@@ -22,7 +21,7 @@ login_eshop:
   script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $DOCKER_REGISTRY
 build_eshop:
-  stage: build
+  stage: build-push
   image: docker:latest
   services:
     - docker:dind
@@ -38,7 +37,7 @@ build_eshop:
     - docker images  # Vérification que l'image est bien présente
 
 push_eshop:
-  stage: push
+  stage: build-push
   image: docker:24.0.7  # Ou une autre version compatible
   services:
   - name: docker:dind
