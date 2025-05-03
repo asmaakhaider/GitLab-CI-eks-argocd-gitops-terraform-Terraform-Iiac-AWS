@@ -26,10 +26,6 @@ build_eshop:
   image: docker:latest
   services:
     - docker:dind
-  cache:
-    key: "$CI_COMMIT_REF_NAME"
-    paths:
-      - /root/.cache  # Cache le répertoire où Docker garde les données de build
   script:
     - docker build --pull -t $IMAGE_BASKET:$CI_COMMIT_REF_NAME -f src/Basket.API/Dockerfile .
     - docker build --pull -t $IMAGE_ORDERING_API:$CI_COMMIT_REF_NAME -f src/Ordering.API/Dockerfile .
@@ -46,6 +42,7 @@ push_eshop:
   image: docker:24.0.7  # Ou une autre version compatible
   services:
   - name: docker:dind
+  needs: ["build_eshop"]  # Dépend de la job build_eshop
   script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $DOCKER_REGISTRY
     - docker push $IMAGE_BASKET:$CI_COMMIT_REF_NAME
