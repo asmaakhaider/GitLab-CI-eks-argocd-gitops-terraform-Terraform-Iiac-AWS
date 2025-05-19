@@ -1,0 +1,47 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: payment-api
+  template:
+    metadata:
+      labels:
+        app: payment-api
+    spec:
+      imagePullSecrets:
+        - name: gitlab-registry-secret
+      containers:
+        - name: payment-api
+          image: registry.gitlab.com/eks-argocd-gitops-terraform/eshop-app/paymentprocessor:gitlab-ci
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Development
+            - name: ConnectionStrings__EventBus
+              value: "amqp://rabbitmq:5672"
+            - name: ASPNETCORE_URLS
+              value: "http://0.0.0.0:8080"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-api
+spec:
+  selector:
+    app: payment-api
+  ports:
+    - protocol: TCP
+      port: 8080         # Port accessible depuis l'extérieur du pod
+      targetPort: 8080   # Port sur lequel le conteneur écoute
+      nodePort: 30080    # Port sur le nœud (si type=NodePort)
+  type: NodePort
+
+
+
+
+

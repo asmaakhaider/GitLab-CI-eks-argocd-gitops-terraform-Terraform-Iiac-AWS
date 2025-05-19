@@ -1,0 +1,48 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rabbitmq 
+  labels:
+    app: rabbitmq
+    service: rabbitmq
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      service: rabbitmq
+  template:
+    metadata:
+      labels:
+        app: rabbitmq
+        service: rabbitmq
+    spec:
+      containers:
+      - name: rabbitmq
+        image: rabbitmq:3-management-alpine
+        imagePullPolicy: IfNotPresent
+        ports:
+          - name: amqp
+            containerPort: 5672
+            protocol: TCP
+          - name: management
+            containerPort: 15672
+            protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rabbitmq
+spec:
+  type: LoadBalancer  # Changez le type en LoadBalancer
+  ports:
+    - name: amqp
+      port: 5672
+      targetPort: 5672
+      protocol: TCP
+    - name: management
+      port: 15672  # Port exposé pour l'interface de gestion
+      targetPort: 15672
+      protocol: TCP
+  selector:
+    service: rabbitmq

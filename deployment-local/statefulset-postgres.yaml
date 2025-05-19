@@ -1,0 +1,82 @@
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: postgres-db-credentials
+type: Opaque
+data:
+  POSTGRES_USER: ZGV2b3Bz
+  POSTGRES_PASSWORD: ZXNob3BkZXZvcHMyMDI1
+  POSTGRES_DB: ZXNob3BkYg==
+  POSTGRES_HOST: ZGI=
+
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres-db
+  labels:
+    app: postgres-db
+spec:
+  replicas: 1
+  serviceName: "db"
+  selector:
+    matchLabels:
+      app: postgres-db
+  template:
+    metadata:
+      labels:
+        app: postgres-db
+    spec:
+      containers:
+        - name: postgres
+          image: ankane/pgvector
+          imagePullPolicy: Always
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-db-credentials
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-db-credentials
+                  key: POSTGRES_PASSWORD
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-db-credentials
+                  key: POSTGRES_DB
+            - name: POSTGRES_HOST_AUTH_METHOD
+              value: trust
+          volumeMounts:
+            - mountPath: /var/lib/postgresql/data
+              name: postgres-data
+  volumeClaimTemplates:
+    - metadata:
+        name: postgres-data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 2Gi
+        storageClassName: "local-path"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  labels:
+    service: postgres-db
+spec:
+  type: ClusterIP
+  ports:
+    - name: tcp-port
+      port: 5432
+      targetPort: 5432
+      protocol: TCP
+  selector:
+    app: postgres-db
+
