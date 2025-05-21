@@ -66,6 +66,7 @@ deploy_eshop-for-test:
     - kubectl create namespace $NAMESPACE
     - kubectl apply -f . -n $NAMESPACE
     - kubectl get pods -n $NAMESPACE
-    - kubectl delete all --all
+    - kubectl delete all --all -n $NAMESPACE
+    - kubectl delete namespace $NAMESPACE
     - kubectl get all -n $NAMESPACE
 
