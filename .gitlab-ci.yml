@@ -8,12 +8,12 @@ variables:
   IMAGE_WEBAPP: "$CI_REGISTRY_IMAGE/webapp"
   IMAGE_PAYMENT: "$CI_REGISTRY_IMAGE/paymentprocessor"
   DOCKER_REGISTRY: "$CI_REGISTRY" 
-  KUBE_NAMESPACE_DEV: dev
+  #KUBE_NAMESPACE_DEV: dev
   
 stages:
   - login
   - build-push
-  - deploy-dev
+  #- deploy-dev
 
 login_eshop:
   stage: login
