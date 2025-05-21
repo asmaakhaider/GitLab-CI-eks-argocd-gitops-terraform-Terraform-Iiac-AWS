@@ -62,7 +62,6 @@ deploy_eshop-for-test:
     - cd deployment/dev
     - kubectl config get-contexts
     - kubectl config use-context eks-argocd-gitops-terraform/eshop-app:k3s-cluster
-    - kubectl delete namespace $NAMESPACE
     - kubectl create namespace $NAMESPACE
     - kubectl apply -f deployment/dev/ -n $NAMESPACE
     - kubectl get pods -n $NAMESPACE
