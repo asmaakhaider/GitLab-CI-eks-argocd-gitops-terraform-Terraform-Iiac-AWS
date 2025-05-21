@@ -17,7 +17,7 @@ spec:
         - name: gitlab-registry-secret
       containers:
         - name: web-app
-          image: registry.gitlab.com/eks-argocd-gitops-terraform/eshop-app/webapp:gitlab-ci
+          image: ${WEBAPP_IMAGE}
           env:
             - name: ASPNETCORE_ENVIRONMENT
               value: Development

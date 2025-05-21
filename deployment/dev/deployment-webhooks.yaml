@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: webhooks-api
-        image: registry.gitlab.com/eks-argocd-gitops-terraform/eshop-app/webhooks-api:gitlab-ci
+        image: ${WEBHOOKS_API_IMAGE}
         env:
         - name: POSTGRES_HOST
           valueFrom:

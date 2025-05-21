@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: basket-api
-          image: registry.gitlab.com/eks-argocd-gitops-terraform/eshop-app/basket-api:gitlab-ci
+          image: ${BASKET_API_IMAGE}
           ports:
             - containerPort: 5008
           env:
