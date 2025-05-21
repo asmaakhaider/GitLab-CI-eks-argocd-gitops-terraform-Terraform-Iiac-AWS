@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: eshop
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://gitlab.com/eks-argocd-gitops-terraform/eshop-app.git
+    targetRevision: gitlab-ci
+    path: deployment-local
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
