@@ -8,10 +8,12 @@ variables:
   IMAGE_WEBAPP: "$CI_REGISTRY_IMAGE/webapp"
   IMAGE_PAYMENT: "$CI_REGISTRY_IMAGE/paymentprocessor"
   DOCKER_REGISTRY: "$CI_REGISTRY" 
+  KUBE_NAMESPACE_DEV: dev
   
 stages:
   - login
   - build-push
+  - deploy-dev
 
 login_eshop:
   stage: login
@@ -46,4 +48,23 @@ build_eshop:
     - docker images  # Vérification que l'image est bien présente
 
 
+deploy_eshop-for-test:
+  stage: deploy-dev
+  image:
+    name: bitnami/kubectl:latest  # Image contenant kubectl
+    entrypoint: [""]
+  environment:
+    name: dev
+
+  variables:
+    NAMESPACE: $KUBE_NAMESPACE_DEV
+  script:
+    - cd deployment/dev
+    - kubectl config get-contexts
+    - kubectl config use-context eks-argocd-gitops-terraform/eshop-app:k3s-cluster
+    - kubectl delete namespace $NAMESPACE
+    - kubectl create namespace $NAMESPACE
+    - kubectl apply -f deployment/dev/ -n $NAMESPACE
+    - kubectl get pods -n $NAMESPACE
+    - kubectl get all -n $NAMESPACE
 
