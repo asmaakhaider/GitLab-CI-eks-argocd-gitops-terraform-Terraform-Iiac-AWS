@@ -49,9 +49,9 @@ build_eshop:
 
 deployment:
   stage: deploy-dev
-  image: lachlanevenson/k8s-helm:latest
+  image: alpine:3.18
   before_script:
-    - apk add --no-cache git openssh
+    - apk add --no-cache git openssh gettext bash
     - mkdir -p /root/.ssh
     - echo "$GIT_SSH_PRIV_KEY" > /root/.ssh/id_rsa
     - chmod 600 /root/.ssh/id_rsa
