@@ -17,7 +17,7 @@ spec:
         - name: gitlab-registry-secret
       containers:
         - name: payment-api
-          image: r
+          image: registry.gitlab.com/eks-argocd-gitops-terraform/eshop-app/paymentprocessor:gitlab-ci
           env:
             - name: ASPNETCORE_ENVIRONMENT
               value: Development
