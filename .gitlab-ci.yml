@@ -52,11 +52,11 @@ deployment:
   image: daniyalj/alpine-envsub:v1
   before_script:
    - apk add --no-cache git openssh
-   - mkdir -p ~/.ssh
-   - echo "$GIT_SSH_PRIV_KEY" > ~/.ssh/id_rsa
-   - chmod 600 ~/.ssh/id_rsa
-   - ssh-keyscan gitlab.com >> ~/.ssh/known_hosts
-   - export GIT_SSH_COMMAND="ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no"
+   - mkdir -p /root/.ssh
+   - echo "$GIT_SSH_PRIV_KEY" /root/.ssh/id_rsa
+   - chmod 600 /root/.ssh/id_rsa
+   - ssh-keyscan gitlab.com >> /root/.ssh/known_hosts
+   - export GIT_SSH_COMMAND="ssh -i /root/.ssh/id_rsa -o StrictHostKeyChecking=no"
    - git clone git@gitlab.com:eks-argocd-gitops-terraform/eshop-app.git
 
   script:
