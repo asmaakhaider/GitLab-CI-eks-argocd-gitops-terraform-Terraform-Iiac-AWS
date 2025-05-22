@@ -69,8 +69,6 @@ deployment:
     - git commit -m "Deploy dev pipeline ${CI_PIPELINE_ID}" || echo "Nothing to commit"
     - git push origin $CI_COMMIT_REF_NAME
 
-  only:
-    - gitlab-ci
 
 #deploy_eshop-for-test:
  # stage: deploy-dev
