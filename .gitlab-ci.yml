@@ -57,7 +57,7 @@ deployment:
     - chmod 600 /root/.ssh/id_rsa
     - ssh-keyscan gitlab.com >> /root/.ssh/known_hosts
     - export GIT_SSH_COMMAND="ssh -i /root/.ssh/id_rsa -o StrictHostKeyChecking=no"
-    - git clone https://gitlab.com/eks-argocd-gitops-terraform/eshop-app.git
+    - git clone https://oauth2:${GITLAB_TOKEN}@gitlab.com/eks-argocd-gitops-terraform/eshop-app.git
 
   script:
     - cd eshop-app
