@@ -52,8 +52,6 @@ deployment:
   image: alpine:latest
   before_script:
    - apk add --no-cache git openssh
-   - echo $GIT_SSH_PRIV_KEY"
-   - ls -l "$GIT_SSH_PRIV_KEY"
    - mkdir -p ~/.ssh
    - cp "$GIT_SSH_PRIV_KEY" ~/.ssh/id_rsa
    - chmod 600 ~/.ssh/id_rsa
