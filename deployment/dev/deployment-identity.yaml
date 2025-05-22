@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: identity-api
-          image: ${IDENTITY_API_IMAGE}
+          image: 
           env:
             - name: POSTGRES_HOST
               valueFrom:

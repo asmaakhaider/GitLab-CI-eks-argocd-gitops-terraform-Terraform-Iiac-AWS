@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: webhooks-api
-        image: ${WEBHOOKS_API_IMAGE}
+        image: 
         env:
         - name: POSTGRES_HOST
           valueFrom:

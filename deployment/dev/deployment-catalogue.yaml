@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: catalog-api
-        image: ${CATALOG_API_IMAGE}
+        image: 
         env:
         - name: POSTGRES_HOST
           valueFrom:

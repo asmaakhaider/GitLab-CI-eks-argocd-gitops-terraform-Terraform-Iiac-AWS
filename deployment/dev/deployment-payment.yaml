@@ -17,7 +17,7 @@ spec:
         - name: gitlab-registry-secret
       containers:
         - name: payment-api
-          image: r${PAYMENT_API_IMAGE}
+          image: r
           env:
             - name: ASPNETCORE_ENVIRONMENT
               value: Development

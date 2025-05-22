@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: basket-api
-          image: ${BASKET_API_IMAGE}
+          image: 
           ports:
             - containerPort: 5008
           env:
