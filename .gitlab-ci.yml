@@ -62,6 +62,9 @@ deployment:
     - git clone git@gitlab.com:eks-argocd-gitops-terraform/eshop-app.git
     - cd eshop-app
     - git checkout $CI_COMMIT_REF_NAME
+    - for f in deployment/dev/*.yaml; do
+        envsubst < "$f" > tmp && mv tmp "$f";
+      done
     - git add deployment/dev/
     - git commit -m "Deploy dev pipeline ${CI_PIPELINE_ID}" || echo "Nothing to commit"
     - git push origin $CI_COMMIT_REF_NAME
