@@ -49,15 +49,15 @@ build_eshop:
 
 deployment:
   stage: deploy-dev
-  image: daniyalj/alpine-envsub:v1
+  image: lachlanevenson/k8s-helm:latest
   before_script:
-   - apk add --no-cache git openssh
-   - mkdir -p /root/.ssh
-   - echo "$GIT_SSH_PRIV_KEY" /root/.ssh/id_rsa
-   - chmod 600 /root/.ssh/id_rsa
-   - ssh-keyscan gitlab.com >> /root/.ssh/known_hosts
-   - export GIT_SSH_COMMAND="ssh -i /root/.ssh/id_rsa -o StrictHostKeyChecking=no"
-   - git clone git@gitlab.com:eks-argocd-gitops-terraform/eshop-app.git
+    - apk add --no-cache git openssh
+    - mkdir -p /root/.ssh
+    - echo "$GIT_SSH_PRIV_KEY" > /root/.ssh/id_rsa
+    - chmod 600 /root/.ssh/id_rsa
+    - ssh-keyscan gitlab.com >> /root/.ssh/known_hosts
+    - export GIT_SSH_COMMAND="ssh -i /root/.ssh/id_rsa -o StrictHostKeyChecking=no"
+    - git clone git@gitlab.com:eks-argocd-gitops-terraform/eshop-app.git
 
   script:
     - cd eshop-app
@@ -68,6 +68,7 @@ deployment:
     - git add deployment/dev/
     - git commit -m "Deploy dev pipeline ${CI_PIPELINE_ID}" || echo "Nothing to commit"
     - git push origin $CI_COMMIT_REF_NAME
+
 
 
 #deploy_eshop-for-test:
