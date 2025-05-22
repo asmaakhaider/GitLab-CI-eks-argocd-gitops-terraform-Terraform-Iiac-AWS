@@ -52,6 +52,8 @@ deployment:
   image: alpine:3.18
   before_script:
     - apk add --no-cache git openssh gettext bash
+    - git config --global user.name "asmaakhaider2018"
+    - git config --global user.email "asmaakhaider2018@gmail.com"
     - mkdir -p /root/.ssh
     - echo "$GIT_SSH_PRIV_KEY" > /root/.ssh/id_rsa
     - chmod 600 /root/.ssh/id_rsa
