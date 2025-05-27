@@ -36,8 +36,13 @@ deploy-argocd:
     - chmod 600 $HOME/.ssh/key-bastion.pem
     - aws eks update-kubeconfig --region $AWS_DEFAULT_REGION --name $CLUSTER_NAME
     # Récupération de l'IP public du bastion
-    - export BASTION_PUBLIC_IP=`aws ec2 describe-instances --filters "Name=instance-state-name,Values=running" "Name=tag:Name,Values=eshop_bastion_ec2-bastion-host" --query 'Reservations[*].Instances[*].[PublicIpAddress]' --output text`
-    - ssh-keyscan -H $BASTION_PUBLIC_IP >> ~/.ssh/known_hosts
+    - export BASTION_PUBLIC_IP=$(aws ec2 describe-instances \
+        --filters "Name=instance-state-name,Values=running" \
+                 "Name=tag:Name,Values=Projet_AWS-bastion" \
+        --query 'Reservations[*].Instances[*].PublicIpAddress' \
+        --output text)
+    - echo "BASTION_PUBLIC_IP=$BASTION_PUBLIC_IP"
+    - ssh-keyscan -H $BASTION_PUBLIC_IP >> $HOME/.ssh/known_hosts
 
 
     # Connexion au cluster EKS (on the bastion)
