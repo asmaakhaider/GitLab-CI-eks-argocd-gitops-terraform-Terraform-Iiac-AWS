@@ -54,7 +54,7 @@ deploy-argocd:
         --version 5.51.6 \
         --set server.service.type=LoadBalancer \
         --set configs.params.server.insecure=true \
-        --atomic --timeout 10m
+        --timeout 20m
     "
 
 
