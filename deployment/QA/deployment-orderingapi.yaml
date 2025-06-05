@@ -1,0 +1,68 @@
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ordering-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ordering-api
+  template:
+    metadata:
+      labels:
+        app: ordering-api
+    spec:
+      containers:
+      - name: ordering-api
+        image: registry.gitlab.com/eks-argocd-gitops-terraform/eshop-app/ordering-api:gitlab-ci
+        env:
+        - name: POSTGRES_HOST
+          valueFrom:
+            secretKeyRef:
+              name: postgres-db-credentials
+              key: POSTGRES_HOST
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: postgres-db-credentials
+              key: POSTGRES_USER
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgres-db-credentials
+              key: POSTGRES_PASSWORD
+        - name: POSTGRES_DB
+          valueFrom:
+            secretKeyRef:
+              name: postgres-db-credentials
+              key: POSTGRES_DB
+        - name: ConnectionStrings__OrderingDB
+          value: "Host=db;Port=5432;Database=eshopdb;Username=devops;Password=eshopdevops2025"
+        - name: ConnectionStrings__EventBus
+          value: "amqp://rabbitmq:5672"
+          
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Development"
+        - name: ASPNETCORE_URLS
+          value: "http://0.0.0.0:5003"
+        - name: Identity__Url
+          value: "http://identity-api"
+      imagePullSecrets:
+        - name: gitlab-registry-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ordering-api
+spec:
+  type: NodePort
+  selector:
+    app: ordering-api
+  ports:
+    - port: 5003
+      targetPort: 5003
+      nodePort: 30535 # ou laisse vide pour que Kubernetes en choisisse un
+
+  
