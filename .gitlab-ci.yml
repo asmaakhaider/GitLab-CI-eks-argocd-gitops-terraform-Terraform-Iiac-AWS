@@ -10,59 +10,12 @@ variables:
   DOCKER_REGISTRY: "$CI_REGISTRY" 
   
 stages:
-  - deploy-argocd
   - login
   - build-push
-  - deploy-dev
-
-
-
-deploy-argocd:
-  image:
-    name: lachlanevenson/k8s-helm:latest
-    entrypoint: [""]
-  stage: deploy-argocd
-  variables:
-    AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
-    AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
-    AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION}
-    CLUSTER_NAME: ${CLUSTER_NAME}
-    BASTION_SSH_KEY: $BASTION_PRIVATE_KEY
-  before_script:
-    - apk add --no-cache openssh-client aws-cli
-    - export HOME=/tmp
-    - mkdir -p $HOME/.ssh
-    - echo "$BASTION_SSH_KEY" > $HOME/.ssh/key-bastion.pem
-    - chmod 600 $HOME/.ssh/key-bastion.pem
-    - aws eks update-kubeconfig --region $AWS_DEFAULT_REGION --name $CLUSTER_NAME
-    # Récupération de l'IP public du bastion
-    - export BASTION_PUBLIC_IP=$(aws ec2 describe-instances --filters "Name=instance-state-name,Values=running" "Name=tag:Name,Values=Projet_AWS-bastion" --query 'Reservations[*].Instances[*].PublicIpAddress' --output text)
-    - echo "BASTION_PUBLIC_IP=$BASTION_PUBLIC_IP"
-    - ssh-keyscan -H $BASTION_PUBLIC_IP >> $HOME/.ssh/known_hosts
-
-
-    # Connexion au cluster EKS (on the bastion)
-  script:
-  - |
-    ssh -i $HOME/.ssh/key-bastion.pem -o StrictHostKeyChecking=accept-new ec2-user@$BASTION_PUBLIC_IP "
-      aws eks update-kubeconfig --region ${AWS_DEFAULT_REGION} --name $CLUSTER_NAME &&
-      helm repo add argo https://argoproj.github.io/argo-helm &&
-      helm repo update &&
-      helm upgrade --install argocd argo/argo-cd \
-        --namespace argocd \
-        --create-namespace \
-        --version 5.51.6 \
-        --set server.service.type=LoadBalancer \
-        --set configs.params.server.insecure=true \
-        --timeout 20m
-    "
-
-
-
-
-
-
-
+  - Trivy
+ # - deploy-dev
+  #- deploy-prod
+  
 
 
 login_eshop:
@@ -97,48 +50,73 @@ build_eshop:
     - docker push $IMAGE_PAYMENT:$CI_COMMIT_REF_NAME
     - docker images  # Vérification que l'image est bien présente
 
-deployment:
-  stage: deploy-dev
-  image: alpine:3.18
+Trivy-Image-Scan:
+  stage: Trivy
+  image:
+    name: aquasec/trivy:latest
+    entrypoint: [""]
   before_script:
-    - apk add --no-cache git openssh gettext bash
-    - git config --global user.name "asmaakhaider2018"
-    - git config --global user.email "asmaakhaider2018@gmail.com"
-    - mkdir -p /root/.ssh
-    - echo "$GIT_SSH_PRIV_KEY" > /root/.ssh/id_rsa
-    - chmod 600 /root/.ssh/id_rsa
-    - ssh-keyscan gitlab.com >> /root/.ssh/known_hosts
-    - export GIT_SSH_COMMAND="ssh -i /root/.ssh/id_rsa -o StrictHostKeyChecking=no"
-    - git clone https://oauth2:${GITLAB_TOKEN}@gitlab.com/eks-argocd-gitops-terraform/eshop-app.git
-
+    - trivy --version
   script:
-    - cd eshop-app
-    - git checkout $CI_COMMIT_REF_NAME
-    - git add deployment/dev/
-    - git commit -m "Deploy dev pipeline ${CI_PIPELINE_ID}" || echo "Nothing to commit"
-    - git push origin $CI_COMMIT_REF_NAME
+    # Analyse des images Docker avec Trivy
+    - trivy image --exit-code 0 --no-progress --format table -o trivy-basket.txt $IMAGE_BASKET:$CI_COMMIT_REF_NAME
+    - trivy image --exit-code 0 --no-progress --format table -o trivy-ordering-api.txt $IMAGE_ORDERING_API:$CI_COMMIT_REF_NAME
+    - trivy image --exit-code 0 --no-progress --format table -o trivy-ordering.txt $IMAGE_ORDERING:$CI_COMMIT_REF_NAME
+    - trivy image --exit-code 0 --no-progress --format table -o trivy-catalog.txt $IMAGE_CATALOG:$CI_COMMIT_REF_NAME
+    - trivy image --exit-code 0 --no-progress --format table -o trivy-identity.txt $IMAGE_IDENTITY:$CI_COMMIT_REF_NAME
+    - trivy image --exit-code 0 --no-progress --format table -o trivy-webhooks.txt $IMAGE_WEBHOOKS:$CI_COMMIT_REF_NAME
+    - trivy image --exit-code 0 --no-progress --format table -o trivy-webapp.txt $IMAGE_WEBAPP:$CI_COMMIT_REF_NAME
+    - trivy image --exit-code 0 --no-progress --format table -o trivy-payment.txt $IMAGE_PAYMENT:$CI_COMMIT_REF_NAME
+  artifacts:
+    when: always
+    paths:
+      - trivy-*.txt
+    expire_in: 1 week
 
 
-
-#deploy_eshop-for-test:
+#deployment-local:
  # stage: deploy-dev
-  #image:
-  #  name: bitnami/kubectl:latest  # Image contenant kubectl
-   # entrypoint: [""]
-  #environment:
-   # name: dev
+  #image: alpine:3.18
+  #before_script:
+   # - apk add --no-cache git openssh gettext bash
+   # - git config --global user.name "asmaakhaider2018"
+    #- git config --global user.email "asmaakhaider2018@gmail.com"
+    #- mkdir -p /root/.ssh
+    #- echo "$GIT_SSH_PRIV_KEY" > /root/.ssh/id_rsa
+    #- chmod 600 /root/.ssh/id_rsa
+    #- ssh-keyscan gitlab.com >> /root/.ssh/known_hosts
+    #- export GIT_SSH_COMMAND="ssh -i /root/.ssh/id_rsa -o StrictHostKeyChecking=no"
+    #- git clone https://oauth2:${GITLAB_TOKEN}@gitlab.com/eks-argocd-gitops-terraform/eshop-app.git
 
-  #variables:
-   # NAMESPACE: $KUBE_NAMESPACE_DEV
   #script:
-   # - cd deployment/dev
-    #- kubectl config get-contexts
-    #- kubectl config use-context eks-argocd-gitops-terraform/eshop-app:k3s-cluster
-    #- kubectl delete namespace $NAMESPACE
-    #- kubectl create namespace $NAMESPACE
-    #- kubectl apply -f . -n $NAMESPACE
-    #- kubectl get pods -n $NAMESPACE
-    #- kubectl delete all --all -n $NAMESPACE
-    #- kubectl delete namespace $NAMESPACE
-    #- kubectl get all -n $NAMESPACE)
+   # - cd eshop-app
+   # - git checkout $CI_COMMIT_REF_NAME
+    #- git add deployment/dev/
+    #- git commit -m "Deploy dev pipeline ${CI_PIPELINE_ID}" || echo "Nothing to commit"
+    #- git push origin $CI_COMMIT_REF_NAME
+
+#deployment-eks:
+ # image:
+  #  name: lachlanevenson/k8s-helm:latest
+   # entrypoint: [""]
+  #stage: deploy-prod
+  #variables:
+   # AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+   # AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+   # AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION}
+    #CLUSTER_NAME: ${CLUSTER_NAME}
+    #BASTION_SSH_KEY: $BASTION_PRIVATE_KEY
+  #before_script:
+   # - apk add --no-cache openssh-client aws-cli
+    #- export HOME=/tmp
+    #- mkdir -p $HOME/.ssh
+    #- echo "$BASTION_SSH_KEY" > $HOME/.ssh/key-bastion.pem
+    #- chmod 600 $HOME/.ssh/key-bastion.pem
+    #- aws eks update-kubeconfig --region $AWS_DEFAULT_REGION --name $CLUSTER_NAME
+    # Récupération de l'IP public du bastion
+    #- export BASTION_PUBLIC_IP=$(aws ec2 describe-instances --filters "Name=instance-state-name,Values=running" "Name=tag:Name,Values=Projet_AWS-bastion" --query 'Reservations[*].Instances[*].PublicIpAddress' --output text)
+    #- echo "BASTION_PUBLIC_IP=$BASTION_PUBLIC_IP"
+    #- ssh-keyscan -H $BASTION_PUBLIC_IP >> $HOME/.ssh/known_hosts
+
+
 
