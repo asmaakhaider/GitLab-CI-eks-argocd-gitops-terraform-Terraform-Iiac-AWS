@@ -56,19 +56,23 @@ Trivy-Image-Scan:
     name: aquasec/trivy:latest
     entrypoint: [""]
   services:
-    - docker:dind  
+    - docker:dind 
+  variables:
+    TRIVY_USERNAME: "$CI_REGISTRY_USER"
+    TRIVY_PASSWORD: "$CI_REGISTRY_PASSWORD"   
   before_script:
     - trivy --version
   script:
     # Analyse des images Docker avec Trivy
-    - trivy image --exit-code 0 --no-progress --format table -o trivy-basket.txt $IMAGE_BASKET:$CI_COMMIT_REF_NAME
-    - trivy image --exit-code 0 --no-progress --format table -o trivy-ordering-api.txt $IMAGE_ORDERING_API:$CI_COMMIT_REF_NAME
-    - trivy image --exit-code 0 --no-progress --format table -o trivy-ordering.txt $IMAGE_ORDERING:$CI_COMMIT_REF_NAME
-    - trivy image --exit-code 0 --no-progress --format table -o trivy-catalog.txt $IMAGE_CATALOG:$CI_COMMIT_REF_NAME
-    - trivy image --exit-code 0 --no-progress --format table -o trivy-identity.txt $IMAGE_IDENTITY:$CI_COMMIT_REF_NAME
-    - trivy image --exit-code 0 --no-progress --format table -o trivy-webhooks.txt $IMAGE_WEBHOOKS:$CI_COMMIT_REF_NAME
-    - trivy image --exit-code 0 --no-progress --format table -o trivy-webapp.txt $IMAGE_WEBAPP:$CI_COMMIT_REF_NAME
-    - trivy image --exit-code 0 --no-progress --format table -o trivy-payment.txt $IMAGE_PAYMENT:$CI_COMMIT_REF_NAME
+
+    - trivy image --username $TRIVY_USERNAME --password $TRIVY_PASSWORD --exit-code 0 --no-progress --format table -o trivy-basket.txt $IMAGE_BASKET:$CI_COMMIT_REF_NAME
+    - trivy image --username $TRIVY_USERNAME --password $TRIVY_PASSWORD --exit-code 0 --no-progress --format table -o trivy-ordering-api.txt $IMAGE_ORDERING_API:$CI_COMMIT_REF_NAME
+    - trivy image --username $TRIVY_USERNAME --password $TRIVY_PASSWORD --exit-code 0 --no-progress --format table -o trivy-ordering.txt $IMAGE_ORDERING:$CI_COMMIT_REF_NAME
+    - trivy image --username $TRIVY_USERNAME --password $TRIVY_PASSWORD --exit-code 0 --no-progress --format table -o trivy-catalog.txt $IMAGE_CATALOG:$CI_COMMIT_REF_NAME
+    - trivy image --username $TRIVY_USERNAME --password $TRIVY_PASSWORD --exit-code 0 --no-progress --format table -o trivy-identity.txt $IMAGE_IDENTITY:$CI_COMMIT_REF_NAME
+    - trivy image --username $TRIVY_USERNAME --password $TRIVY_PASSWORD --exit-code 0 --no-progress --format table -o trivy-webhooks.txt $IMAGE_WEBHOOKS:$CI_COMMIT_REF_NAME
+    - trivy image --username $TRIVY_USERNAME --password $TRIVY_PASSWORD --exit-code 0 --no-progress --format table -o trivy-webapp.txt $IMAGE_WEBAPP:$CI_COMMIT_REF_NAME
+    - trivy image --username $TRIVY_USERNAME --password $TRIVY_PASSWORD --exit-code 0 --no-progress --format table -o trivy-payment.txt $IMAGE_PAYMENT:$CI_COMMIT_REF_NAME
   artifacts:
     when: always
     paths:
