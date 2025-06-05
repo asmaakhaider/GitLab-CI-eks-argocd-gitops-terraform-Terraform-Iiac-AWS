@@ -55,6 +55,8 @@ Trivy-Image-Scan:
   image:
     name: aquasec/trivy:latest
     entrypoint: [""]
+  services:
+    - docker:dind  
   before_script:
     - trivy --version
   script:
@@ -72,6 +74,19 @@ Trivy-Image-Scan:
     paths:
       - trivy-*.txt
     expire_in: 1 week
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 #deployment-local:
