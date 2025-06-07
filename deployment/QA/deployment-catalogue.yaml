@@ -1,9 +1,8 @@
-
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: catlog-api
+  name: catalog-api
 spec:
   replicas: 2
   selector:
@@ -15,39 +14,23 @@ spec:
         app: catalog-api
     spec:
       containers:
-      - name: catalog-api
-        image: registry.gitlab.com/eks-argocd-gitops-terraform/eshop-app/catalog-api:gitlab-ci
-        env:
-        - name: POSTGRES_HOST
-          valueFrom:
-            secretKeyRef:
-              name: postgres-db-credentials
-              key: POSTGRES_HOST
-        - name: POSTGRES_USER
-          valueFrom:
-            secretKeyRef:
-              name: postgres-db-credentials
-              key: POSTGRES_USER
-        - name: POSTGRES_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: postgres-db-credentials
-              key: POSTGRES_PASSWORD
-        - name: POSTGRES_DB
-          valueFrom:
-            secretKeyRef:
-              name: postgres-db-credentials
-              key: POSTGRES_DB
-        - name: ConnectionStrings__CatalogDB
-          value: "Host=db;Port=5432;Database=eshopdb;Username=devops;Password=eshopdevops2025"
-        - name: ConnectionStrings__EventBus
-          value: "amqp://rabbitmq:5672"
-        - name: ASPNETCORE_ENVIRONMENT
-          value: "Development"
-        - name: ASPNETCORE_URLS
-          value: "http://0.0.0.0:5002"
-      imagePullSecrets:
-        - name: gitlab-registry-secret
+        - name: catalog-api
+          image: registry.gitlab.com/eks-argocd-gitops-terraform/eshop-app/catalog-api:gitlab-ci
+          env:
+            - name: ConnectionStrings__CatalogDB
+              valueFrom:
+                secretKeyRef:
+                  name: eshop-db-connection-strings
+                  key: ConnectionStrings__CatalogDB
+            - name: ConnectionStrings__EventBus
+              value: "amqp://rabbitmq:5672"
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Development"
+            - name: ASPNETCORE_URLS
+              value: "http://0.0.0.0:5002"
+          imagePullSecrets:
+            - name: gitlab-registry-secret
+
 ---
 apiVersion: v1
 kind: Service
