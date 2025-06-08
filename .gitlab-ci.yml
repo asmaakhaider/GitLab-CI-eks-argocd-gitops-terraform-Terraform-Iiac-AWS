@@ -13,8 +13,8 @@ stages:
   - login
   - build-push
   - Trivy
- # - deploy-dev
-  #- deploy-prod
+  - deploy
+ 
   
 
 
@@ -80,39 +80,31 @@ Trivy-Image-Scan:
     expire_in: 1 week
 
 
+Update Deployment:
+  stage: deploy
+  image: alpine:3.18
+  before_script:
+    - apk add --no-cache git openssh gettext bash
+    - git config --global user.name "asmaakhaider2018"
+    - git config --global user.email "asmaakhaider2018@gmail.com"
+    - mkdir -p /root/.ssh
+    - echo "$GIT_SSH_PRIV_KEY" > /root/.ssh/id_rsa
+    - chmod 600 /root/.ssh/id_rsa
+    - ssh-keyscan gitlab.com >> /root/.ssh/known_hosts
+    - export GIT_SSH_COMMAND="ssh -i /root/.ssh/id_rsa -o StrictHostKeyChecking=no"
+    - git clone https://oauth2:${GITLAB_TOKEN}@gitlab.com/eks-argocd-gitops-terraform/eshop-app.git
+
+  script:
+    - cd eshop-app
+    - git checkout $CI_COMMIT_REF_NAME
+    - git add deployment/dev/
+    - git commit -m "Deploy dev pipeline ${CI_PIPELINE_ID}" || echo "Nothing to commit"
+    - git push origin $CI_COMMIT_REF_NAME
 
 
 
 
 
-
-
-
-
-
-
-
-
-#deployment-local:
- # stage: deploy-dev
-  #image: alpine:3.18
-  #before_script:
-   # - apk add --no-cache git openssh gettext bash
-   # - git config --global user.name "asmaakhaider2018"
-    #- git config --global user.email "asmaakhaider2018@gmail.com"
-    #- mkdir -p /root/.ssh
-    #- echo "$GIT_SSH_PRIV_KEY" > /root/.ssh/id_rsa
-    #- chmod 600 /root/.ssh/id_rsa
-    #- ssh-keyscan gitlab.com >> /root/.ssh/known_hosts
-    #- export GIT_SSH_COMMAND="ssh -i /root/.ssh/id_rsa -o StrictHostKeyChecking=no"
-    #- git clone https://oauth2:${GITLAB_TOKEN}@gitlab.com/eks-argocd-gitops-terraform/eshop-app.git
-
-  #script:
-   # - cd eshop-app
-   # - git checkout $CI_COMMIT_REF_NAME
-    #- git add deployment/dev/
-    #- git commit -m "Deploy dev pipeline ${CI_PIPELINE_ID}" || echo "Nothing to commit"
-    #- git push origin $CI_COMMIT_REF_NAME
 
 #deployment-eks:
  # image:
