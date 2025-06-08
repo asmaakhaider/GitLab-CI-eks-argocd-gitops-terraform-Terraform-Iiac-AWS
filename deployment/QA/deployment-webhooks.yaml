@@ -13,6 +13,8 @@ spec:
       labels:
         app: webhooks-api
     spec:
+      imagePullSecrets:
+        - name: gitlab-registry-secret
       containers:
         - name: webhooks-api
           image: registry.gitlab.com/eks-argocd-gitops-terraform/eshop-app/webhooks-api:gitlab-ci
@@ -30,8 +32,6 @@ spec:
               value: "http://0.0.0.0:5004"
           ports:
             - containerPort: 80
-     # imagePullSecrets:
-     #   - name: gitlab-registry-secret
 
 ---
 apiVersion: v1

@@ -13,6 +13,8 @@ spec:
       labels:
         app: identity-api
     spec:
+      imagePullSecrets:
+        - name: gitlab-registry-secret
       containers:
         - name: identity-api
           image: registry.gitlab.com/eks-argocd-gitops-terraform/eshop-app/identity-api:gitlab-ci

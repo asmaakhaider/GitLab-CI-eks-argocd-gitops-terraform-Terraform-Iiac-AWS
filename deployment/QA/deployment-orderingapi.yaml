@@ -13,6 +13,8 @@ spec:
       labels:
         app: ordering-api
     spec:
+      imagePullSecrets:
+        - name: gitlab-registry-secret
       containers:
         - name: ordering-api
           image: registry.gitlab.com/eks-argocd-gitops-terraform/eshop-app/ordering-api:gitlab-ci
@@ -32,8 +34,7 @@ spec:
               value: "http://identity-api"
           ports:
             - containerPort: 80
-     # imagePullSecrets:
-     #   - name: gitlab-registry-secret
+
 
 ---
 apiVersion: v1

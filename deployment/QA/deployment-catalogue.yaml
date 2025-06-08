@@ -11,8 +11,10 @@ spec:
   template:
     metadata:
       labels:
-        app: catalog-api
+        app: catalog-api    
     spec:
+      imagePullSecrets:
+        - name: gitlab-registry-secret
       containers:
         - name: catalog-api
           image: registry.gitlab.com/eks-argocd-gitops-terraform/eshop-app/catalog-api:gitlab-ci
@@ -28,8 +30,6 @@ spec:
               value: "Development"
             - name: ASPNETCORE_URLS
               value: "http://0.0.0.0:5002"
-     #     imagePullSecrets:
-      #      - name: gitlab-registry-secret
 
 ---
 apiVersion: v1
