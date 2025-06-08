@@ -28,8 +28,8 @@ spec:
               value: "Development"
             - name: ASPNETCORE_URLS
               value: "http://0.0.0.0:5002"
-          imagePullSecrets:
-            - name: gitlab-registry-secret
+     #     imagePullSecrets:
+      #      - name: gitlab-registry-secret
 
 ---
 apiVersion: v1

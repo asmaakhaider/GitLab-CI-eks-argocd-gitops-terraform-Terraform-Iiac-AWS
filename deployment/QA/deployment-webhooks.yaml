@@ -30,8 +30,8 @@ spec:
               value: "http://0.0.0.0:5004"
           ports:
             - containerPort: 80
-      imagePullSecrets:
-        - name: gitlab-registry-secret
+     # imagePullSecrets:
+     #   - name: gitlab-registry-secret
 
 ---
 apiVersion: v1

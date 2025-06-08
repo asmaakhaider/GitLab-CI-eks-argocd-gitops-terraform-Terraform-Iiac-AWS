@@ -32,8 +32,8 @@ spec:
               value: "http://identity-api"
           ports:
             - containerPort: 80
-      imagePullSecrets:
-        - name: gitlab-registry-secret
+     # imagePullSecrets:
+     #   - name: gitlab-registry-secret
 
 ---
 apiVersion: v1
