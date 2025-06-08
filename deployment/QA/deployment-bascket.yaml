@@ -24,15 +24,16 @@ spec:
               value: Development
             - name: REDIS_CONNECTION_STRING
               valueFrom:
-              secretKeyRef:
-                name: basket-redis-connection
-                key: REDIS_CONNECTION_STRING
+                secretKeyRef:
+                  name: basket-redis-connection
+                  key: REDIS_CONNECTION_STRING
             - name: ASPNETCORE_URLS
               value: "http://0.0.0.0:5008"
             - name: ConnectionStrings__EventBus
               value: "amqp://rabbitmq:5672"
             - name: Identity__Url
               value: "http://identity-api"
+
 
 ---
 apiVersion: v1
