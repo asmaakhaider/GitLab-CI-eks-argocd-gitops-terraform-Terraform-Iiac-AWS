@@ -12,6 +12,8 @@ spec:
       labels:
         app: basket-api
     spec:
+      imagePullSecrets:
+        - name: gitlab-registry-secret
       containers:
         - name: basket-api
           image: registry.gitlab.com/eks-argocd-gitops-terraform/eshop-app/basket-api:gitlab-ci
@@ -20,16 +22,17 @@ spec:
           env:
             - name: ASPNETCORE_ENVIRONMENT
               value: Development
-            - name: Redis__ConnectionString
-              value: redis:6379
+            - name: REDIS_CONNECTION_STRING
+              valueFrom:
+              secretKeyRef:
+                name: basket-redis-connection
+                key: REDIS_CONNECTION_STRING
             - name: ASPNETCORE_URLS
               value: "http://0.0.0.0:5008"
             - name: ConnectionStrings__EventBus
               value: "amqp://rabbitmq:5672"
             - name: Identity__Url
               value: "http://identity-api"
-      imagePullSecrets:
-        - name: gitlab-registry-secret
 
 ---
 apiVersion: v1
