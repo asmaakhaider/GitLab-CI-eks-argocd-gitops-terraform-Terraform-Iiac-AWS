@@ -21,16 +21,21 @@ spec:
           env:
             - name: ASPNETCORE_ENVIRONMENT
               value: Development
+            - name: ASPNETCORE_URLS
+              value: "http://0.0.0.0:5000"
+            # Connexion à RabbitMQ (Event Bus)
             - name: ConnectionStrings__EventBus
               value: "amqp://rabbitmq:5672"
             - name: IdentityUrl
-              value: "http://identity-api"
-            - name: CallBackUrl
-              value: "http://web-app:5000"
-            - name: CatalogUrl
+              value: "http://identity-service"
+            - name: BASKET_API_URL
+              value: "http://basket-api:5008"
+            - name: CATALOG_API_URL
               value: "http://catalog-api:5002"
-            - name: ASPNETCORE_URLS
-              value: "http://0.0.0.0:5000"
+            - name: ORDERING_API_URL
+              value: "http://ordering-api:5003"
+            - name: CallBackUrl
+              value: "http://web-app"
 
 ---
 apiVersion: v1

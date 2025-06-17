@@ -57,12 +57,9 @@ kind: Service
 metadata:
   name: ordering-api
 spec:
-  type: NodePort
+  type: ClusterIP 
   selector:
     app: ordering-api
   ports:
     - port: 5003
       targetPort: 5003
-      nodePort: 30535 # ou laisse vide pour que Kubernetes en choisisse un
-
-  

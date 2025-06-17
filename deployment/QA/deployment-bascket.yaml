@@ -41,11 +41,10 @@ kind: Service
 metadata:
   name: basket-api
 spec:
-  type: NodePort
+  type: ClusterIP 
   selector:
     app: basket-api
   ports:
     - port: 5008
       targetPort: 5008
-      nodePort: 30539  # ou laisse vide pour automatique
 

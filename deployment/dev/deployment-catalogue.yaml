@@ -3,7 +3,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: catlog-api
+  name: catalog-api
 spec:
   replicas: 2
   selector:
@@ -17,27 +17,9 @@ spec:
       containers:
       - name: catalog-api
         image: registry.gitlab.com/eks-argocd-gitops-terraform/eshop-app/catalog-api:gitlab-ci
+        ports:
+          - containerPort: 5002
         env:
-        - name: POSTGRES_HOST
-          valueFrom:
-            secretKeyRef:
-              name: postgres-db-credentials
-              key: POSTGRES_HOST
-        - name: POSTGRES_USER
-          valueFrom:
-            secretKeyRef:
-              name: postgres-db-credentials
-              key: POSTGRES_USER
-        - name: POSTGRES_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: postgres-db-credentials
-              key: POSTGRES_PASSWORD
-        - name: POSTGRES_DB
-          valueFrom:
-            secretKeyRef:
-              name: postgres-db-credentials
-              key: POSTGRES_DB
         - name: ConnectionStrings__CatalogDB
           value: "Host=db;Port=5432;Database=eshopdb;Username=devops;Password=eshopdevops2025"
         - name: ConnectionStrings__EventBus
@@ -54,12 +36,12 @@ kind: Service
 metadata:
   name: catalog-api
 spec:
-  type: NodePort
+  type: ClusterIP  
   selector:
     app: catalog-api
   ports:
     - port: 5002
       targetPort: 5002
-      nodePort: 30502 # ou laisse vide pour que Kubernetes en choisisse un
+
 
   
