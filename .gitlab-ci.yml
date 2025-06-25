@@ -8,12 +8,14 @@ variables:
   IMAGE_WEBAPP: "$CI_REGISTRY_IMAGE/webapp"
   IMAGE_PAYMENT: "$CI_REGISTRY_IMAGE/paymentprocessor"
   DOCKER_REGISTRY: "$CI_REGISTRY" 
+  KUBE_NAMESPACE_DEV: dev
   
 stages:
   - login
   - build-push
   - Trivy
   - Update-deployment 
+  - dev-deploy
  
   
 
@@ -103,31 +105,36 @@ Update Deployment:
 
 
 
+deploy_eshop:
+  stage: dev-deploy
+  image:
+    name: bitnami/kubectl:latest  # Image contenant kubectl
+    entrypoint: [""]
+  environment:
+    name: dev
+
+  variables:
+    NAMESPACE: $KUBE_NAMESPACE_DEV
+  script:
+    - cd deployment/dev
+    - kubectl config get-contexts
+    - kubectl config use-context eks-argocd-gitops-terraform/eshop-app:k3s-cluster
+     #- kubectl delete namespace $NAMESPACE
+    - kubectl create namespace $NAMESPACE
+    - kubectl apply -f statefulset-postgres.yaml -n $NAMESPACE 
+    - kubectl apply -f deployment-rabbitmq.yaml -n $NAMESPACE
+    - kubectl apply -f deployment-catalogue.yaml -n $NAMESPACE
+    - kubectl apply -f deployment-bascket.yaml -n $NAMESPACE
+    - kubectl apply -f deployment-webhooks.yaml -n $NAMESPACE
+    - kubectl apply -f deployment-identity.yaml -n $NAMESPACE
+    - kubectl apply -f deployment-orderingapi.yaml -n $NAMESPACE
+    - kubectl apply -f deployment-payment.yaml -n $NAMESPACE
+    - kubectl apply -f deployment-webapp.yaml -n $NAMESPACE
+
+    - kubectl get pods -n $NAMESPACE
+    - kubectl get svc -n $NAMESPACE
 
 
-
-#deployment-eks:
- # image:
-  #  name: lachlanevenson/k8s-helm:latest
-   # entrypoint: [""]
-  #stage: deploy-prod
-  #variables:
-   # AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
-   # AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
-   # AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION}
-    #CLUSTER_NAME: ${CLUSTER_NAME}
-    #BASTION_SSH_KEY: $BASTION_PRIVATE_KEY
-  #before_script:
-   # - apk add --no-cache openssh-client aws-cli
-    #- export HOME=/tmp
-    #- mkdir -p $HOME/.ssh
-    #- echo "$BASTION_SSH_KEY" > $HOME/.ssh/key-bastion.pem
-    #- chmod 600 $HOME/.ssh/key-bastion.pem
-    #- aws eks update-kubeconfig --region $AWS_DEFAULT_REGION --name $CLUSTER_NAME
-    # Récupération de l'IP public du bastion
-    #- export BASTION_PUBLIC_IP=$(aws ec2 describe-instances --filters "Name=instance-state-name,Values=running" "Name=tag:Name,Values=Projet_AWS-bastion" --query 'Reservations[*].Instances[*].PublicIpAddress' --output text)
-    #- echo "BASTION_PUBLIC_IP=$BASTION_PUBLIC_IP"
-    #- ssh-keyscan -H $BASTION_PUBLIC_IP >> $HOME/.ssh/known_hosts
 
 
 
