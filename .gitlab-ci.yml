@@ -101,7 +101,8 @@ Update Deployment:
     - git checkout $CI_COMMIT_REF_NAME
     - git add deployment/dev/
     - git commit -m "Deploy dev pipeline ${CI_PIPELINE_ID}" || echo "Nothing to commit"
-    - git push origin $CI_COMMIT_REF_NAME
+    - git push https://oauth2:${CI_TOKEN}@gitlab.com/eks-argocd-gitops-terraform/eshop-app.git \
+      HEAD:$CI_COMMIT_REF_NAME
 
 
 
