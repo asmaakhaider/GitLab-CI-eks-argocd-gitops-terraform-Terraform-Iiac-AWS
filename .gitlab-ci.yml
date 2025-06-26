@@ -99,8 +99,8 @@ Update Deployment:
   script:
     - cd eshop-app
     - git checkout $CI_COMMIT_REF_NAME
-    - git add deployment/dev/
-    - git commit -m "Deploy dev pipeline ${CI_PIPELINE_ID}" || echo "Nothing to commit"
+    - git add deployment/QA/
+    - git commit -m "Deploy QA pipeline ${CI_PIPELINE_ID}" || echo "Nothing to commit"
     - git push https://oauth2:${CI_TOKEN}@gitlab.com/eks-argocd-gitops-terraform/eshop-app.git HEAD:$CI_COMMIT_REF_NAME
 
 
